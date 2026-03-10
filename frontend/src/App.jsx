@@ -8,20 +8,31 @@ import BookForm from './BookForm.jsx'
 import Magazine from "./Magazine.jsx";
 import MagazineForm from "./MagazineForm.jsx";
 import './App.css'
+import Phone from "./Phone.jsx";
+import PhoneForm from "./PhoneForm.jsx";
+import Laptop from "./Laptop.jsx";
+import LaptopForm from "./LaptopForm.jsx";
 
 function App() {
     const [books, setBooks] = useState([]);
     const [magazines, setMagazines] = useState([]);
+    const [phones, setPhones] = useState([]);
+    const [laptops, setLaptops] = useState([]);
     const [loading, setLoading] = useState(true);
+
 
     useEffect(() => {
         const fetchBooks = fetch('/api/books').then(res => res.json());
         const fetchMags = fetch('/api/magazines').then(res => res.json());
+        const fetchPhones = fetch('/api/phones').then(res => res.json());
+        const fetchLaptops = fetch('/api/laptops').then(res => res.json());
 
-        Promise.all([fetchBooks, fetchMags])
-            .then(([bookData, magData]) => {
+        Promise.all([fetchBooks, fetchMags, fetchPhones, fetchLaptops])
+            .then(([bookData, magData, phoneData, laptopData]) => {
                 setBooks(bookData);
                 setMagazines(magData);
+                setPhones(phoneData);
+                setLaptops(laptopData)
                 setLoading(false);
             })
             .catch(err => console.error("Error fetching data:", err));
@@ -61,6 +72,48 @@ function App() {
             .then(saved => setMagazines(magazines.map(m => m.id === id ? saved : m)));
     };
 
+    // Phone Logic
+    const handleAddPhone = (newPhone) => {
+        if (newPhone && newPhone.id) {
+            setPhones(prev => [...prev, newPhone]);
+        }
+    };
+    const handleDeletePhone = (id) => {
+        if (!window.confirm("Delete this phone?")) return;
+        fetch(`/api/phones/${id}`, { method: 'DELETE' })
+            .then(res => { if (res.ok) setPhones(phones.filter(p => p.id !== id)); });
+    };
+    const handleUpdatePhone = (id, updatedData) => {
+        fetch(`/api/phones/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedData)
+        })
+            .then(res => res.json())
+            .then(saved => setPhones(phones.map(p => p.id === id ? saved : p)));
+    }
+
+    // Laptop Logic
+    const handleAddLaptop = (newLaptop) => {
+        if (newLaptop && newLaptop.id) {
+            setLaptops(prev => [...prev, newLaptop]);
+        }
+    };
+    const handleDeleteLaptop = (id) => {
+        if (!window.confirm("Delete this laptop?")) return;
+        fetch(`/api/laptops/${id}`, { method: 'DELETE' })
+            .then(res => { if (res.ok) setLaptops(laptops.filter(l => l.id !== id)); });
+    }
+    const handleUpdateLaptop = (id, updatedData) => {
+        fetch(`/api/laptops/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedData)
+        })
+            .then(res => res.json())
+            .then(saved => setLaptops(laptops.map(l => l.id === id ? saved : l)));
+    }
+
     if (loading) return <h2>Loading Inventory...</h2>;
 
     return (
@@ -90,6 +143,24 @@ function App() {
                     </div>
                 } />
                 <Route path="/add-magazine" element={<MagazineForm onMagazineAdded={handleAddMag} />} />
+                <Route path="/phones" element={
+                    <div>
+                        <h1>Phone Inventory</h1>
+                        {phones.length === 0 ? <p>No phones found.</p> :
+                            phones.map(p => <Phone key={p.id} {...p} onDelete={handleDeletePhone} onUpdate={handleUpdatePhone} />)
+                        }
+                    </div>
+                } />
+                <Route path="/add-phone" element={<PhoneForm onPhoneAdded={handleAddPhone} />} />
+                <Route path="/laptops" element={
+                    <div>
+                        <h1>Laptop Inventory</h1>
+                        {laptops.length === 0 ? <p>No laptops found.</p> :
+                            laptops.map(l => <Laptop key={l.id} {...l} onDelete={handleDeleteLaptop} onUpdate={handleUpdateLaptop} />)
+                        }
+                    </div>
+                } />
+                <Route path="/add-laptop" element={<LaptopForm onLaptopAdded={handleAddLaptop} />} />
             </Routes>
         </div>
     )

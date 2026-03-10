@@ -20,6 +20,11 @@ function Navbar() {
             <span style={{color: '#555'}}>|</span>
             <Link to="/magazines" style={{ color: '#90ee90', textDecoration: 'none' }}>📰 Magazine Inventory</Link>
             <Link to="/add-magazine" style={{ color: '#90ee90', textDecoration: 'none' }}>➕ Add Magazine</Link>
+            <Link to="/phones" style={{ color: '#ffcc99', textDecoration: 'none' }}>📱 Phones Inventory</Link>
+            <Link to="/add-phone" style={{ color: '#ffcc99', textDecoration: 'none' }}>➕ Add Phone</Link>
+            <span style={{color: '#555'}}>|</span>
+            <Link to="/laptops" style={{ color: '#d1b3ff', textDecoration: 'none' }}>💻 Laptops inventory</Link>
+            <Link to="/add-laptop" style={{ color: '#d1b3ff', textDecoration: 'none' }}>➕ Add Laptop</Link>
         </nav>
     );
 }
